@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// SQLite keeps hosting simple: one file on a persistent volume.
+// For Postgres, change the provider and DATABASE_URL (see docs/DEPLOY.md).
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model Shop {
+  shop             String    @id
+  name             String    @default("")
+  currency         String    @default("USD")
+  timezone         String    @default("UTC")
+  installedAt      DateTime  @default(now())
+  previewEndsAt    DateTime
+  plan             String    @default("free")
+  planCheckedAt    DateTime?
+  lastSyncAt       DateTime?
+  syncedFromDay    String?
+  syncCursor       String?
+  syncStatus       String    @default("new")
+  shippingMode     String    @default("charged")
+  shippingValue    Float     @default(0)
+  feePercent       Float     @default(2.9)
+  feeFixed         Float     @default(0.3)
+  previewNoticeSeen Boolean  @default(false)
+  costsReviewedAt  DateTime?
+}
+
+model VariantCost {
+  id           String   @id
+  shop         String
+  productId    String
+  productTitle String
+  variantTitle String
+  sku          String   @default("")
+  price        Float    @default(0)
+  imageUrl     String?
+  shopifyCost  Float?
+  customCost   Float?
+  updatedAt    DateTime @updatedAt
+
+  @@index([shop])
+  @@index([shop, sku])
+}
+
+model OrderFact {
+  id              String   @id
+  shop            String
+  name            String
+  processedAt     DateTime
+  day             String
+  netSales        Float
+  shippingRevenue Float
+  discounts       Float
+  refunds         Float
+  tax             Float
+  actualFees      Float?
+  channel         String
+  cancelled       Boolean  @default(false)
+  linesJson       String
+  updatedAt       DateTime @updatedAt
+
+  @@index([shop, day])
+}
+
+model AdSpend {
+  id      Int    @id @default(autoincrement())
+  shop    String
+  day     String
+  channel String
+  amount  Float
+  source  String @default("manual")
+
+  @@unique([shop, day, channel])
+  @@index([shop, day])
+}
+
+model FixedCost {
+  id        Int      @id @default(autoincrement())
+  shop      String
+  name      String
+  monthly   Float
+  createdAt DateTime @default(now())
+
+  @@index([shop])
+}
