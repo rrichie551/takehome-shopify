@@ -18,7 +18,7 @@ Never set `DEMO_MODE` on the real app.
 ## Your own server (Docker)
 
 ```sh
-git clone https://github.com/rrichie551/<repo>.git takehome && cd takehome
+git clone https://github.com/rrichie551/takehome-shopify.git takehome && cd takehome
 docker build -t takehome .
 docker run -d --name takehome --restart unless-stopped -p 3000:3000 -v takehome-data:/data \
   -e SHOPIFY_API_KEY=... -e SHOPIFY_API_SECRET=... -e SHOPIFY_APP_URL=https://app.takehome.example \
